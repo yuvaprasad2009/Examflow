@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamFlow — Smart Student Exam Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">ExamFlow</span>
+            <span class="brand-tag">Smart Planner</span>
+          </div>
+        </div>
+        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn" aria-label="Close navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="timetable">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Timetable</span>
+          <span class="nav-badge" id="navOverdueBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="simulator">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span>Missed-Day &amp; What-If</span>
+        </button>
+        <button class="nav-item" data-view="subjects">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Subjects &amp; Exams</span>
+          <span class="nav-count" id="navSubjectCount">0</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Weekly Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-card streak-card">
+          <div class="streak-top">
+            <span class="streak-flame" aria-hidden="true">🔥</span>
+            <div>
+              <div class="streak-value"><span id="sidebarStreakCount">0</span>-day streak</div>
+              <div class="streak-sub" id="sidebarStreakStatus">Complete today's goal to build streak</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-card student-summary-card">
+          <div class="summary-row">
+            <span class="muted">Student</span>
+            <strong id="sidebarStudentName">Guest Student</strong>
+          </div>
+          <div class="summary-row">
+            <span class="muted">Daily Capacity</span>
+            <strong id="sidebarDailyHours">4.0h / day</strong>
+          </div>
+          <div class="summary-row">
+            <span class="muted">Plan Horizon</span>
+            <strong id="sidebarHorizon">7 days</strong>
+          </div>
+          <button class="btn btn-ghost btn-sm full-width" id="openSettingsBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Planner Settings
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Student Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Track upcoming exams, today's tasks, and adaptive study progress</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="emergency-pill" id="emergencyModeBadge" hidden>
+            <span class="pulse-dot"></span>
+            <span>Emergency Prep Active</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="openFocusModeBtn" title="Open distraction-free Focus Timer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="hide-xs">Focus Mode</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="generateScheduleTopBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Generate Timetable</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="addSubjectTopBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Subject</span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle light or dark mode" title="Toggle theme">
+            <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Views -->
+      <main class="content-scroll">
+        <!-- ================= DASHBOARD VIEW ================= -->
+        <section class="view active" id="view-dashboard">
+          <!-- First-Time Empty State -->
+          <div class="empty-hero card" id="dashboardEmptyState" hidden>
+            <div class="empty-hero-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h2>Welcome to ExamFlow</h2>
+            <p>
+              Build an adaptive daily study timetable tailored to your exam dates, subject difficulty, topic list, and available study hours. If you miss a day, ExamFlow automatically rebalances your plan while protecting pre-exam revision time.
+            </p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" id="emptyAddSubjectBtn">Add Your First Subject</button>
+              <button class="btn btn-secondary" id="loadSampleScenarioBtn">Load 4-Subject Demo Scenario</button>
+            </div>
+            <div class="onboarding-steps">
+              <div class="onboard-step"><span>1</span> Add subjects, exam dates &amp; chapters</div>
+              <div class="onboard-step"><span>2</span> Set daily study hours &amp; generate timetable</div>
+              <div class="onboard-step"><span>3</span> Track completion or test Missed-Day Recovery</div>
+            </div>
+          </div>
+
+          <!-- Populated Dashboard -->
+          <div id="dashboardContent" hidden>
+            <!-- Recovery / Overdue Alert Banner -->
+            <div class="alert-banner" id="dashboardAlertBanner" hidden></div>
+
+            <!-- KPI Metrics Grid -->
+            <div class="kpi-grid">
+              <div class="card kpi-card">
+                <div class="kpi-label">Overall Readiness</div>
+                <div class="kpi-value-row">
+                  <span class="kpi-value" id="kpiOverallPct">0%</span>
+                  <span class="kpi-meta" id="kpiTopicsRatio">0 / 0 topics</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="kpiOverallBar" style="width: 0%"></div></div>
+              </div>
+
+              <div class="card kpi-card">
+                <div class="kpi-label">Today's Study Progress</div>
+                <div class="kpi-value-row">
+                  <span class="kpi-value" id="kpiTodayPct">0%</span>
+                  <span class="kpi-meta" id="kpiTodayTasksMeta">0 / 0 sessions</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill success" id="kpiTodayBar" style="width: 0%"></div></div>
+              </div>
+
+              <div class="card kpi-card">
+                <div class="kpi-label">Next Exam Countdown</div>
+                <div class="kpi-value-row">
+                  <span class="kpi-value mono" id="kpiNextExamDays">--</span>
+                  <span class="kpi-meta" id="kpiNextExamName">No upcoming exams</span>
+                </div>
+                <div class="kpi-sub mono" id="kpiNextExamTimer">--d : --h : --m : --s</div>
+              </div>
+
+              <div class="card kpi-card">
+                <div class="kpi-label">Pending &amp; Overdue</div>
+                <div class="kpi-value-row">
+                  <span class="kpi-value" id="kpiPendingCount">0</span>
+                  <span class="kpi-meta" id="kpiOverdueMeta">0 overdue</span>
+                </div>
+                <div class="kpi-sub" id="kpiStudyLoadSub">Within daily capacity</div>
+              </div>
+            </div>
+
+            <!-- Main Two-Column Grid -->
+            <div class="dashboard-grid">
+              <!-- Left Column: Today's Tasks & Smart Recommendation -->
+              <div class="stack-col">
+                <!-- Smart Study Recommendation -->
+                <div class="card recommendation-card" id="smartRecCard">
+                  <div class="card-header">
+                    <div class="card-title-group">
+                      <span class="badge badge-accent">Smart Recommendation</span>
+                      <h3>What to Study Next</h3>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" id="recFocusBtn">Start Focus</button>
+                  </div>
+                  <div id="smartRecBody" class="rec-body"></div>
+                </div>
+
+                <!-- Today's Study Tasks -->
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3>Today's Study Tasks</h3>
+                      <p class="card-sub" id="todayDateLabel">Today's plan</p>
+                    </div>
+                    <div class="header-actions">
+                      <button class="btn btn-ghost btn-sm" data-goto-view="timetable">Full Timetable →</button>
+                    </div>
+                  </div>
+                  <div id="todayTasksList" class="task-list"></div>
+                </div>
+              </div>
+
+              <!-- Right Column: Upcoming Exams Countdown & Subject Readiness -->
+              <div class="stack-col">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3>Upcoming Examinations</h3>
+                      <p class="card-sub">Live countdown &amp; protected revision windows</p>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" id="toggleEmergencyBtn">Emergency Mode</button>
+                  </div>
+                  <div id="upcomingExamsList" class="exam-countdown-list"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3>Subject Progress Overview</h3>
+                      <p class="card-sub">Topic completion across subjects</p>
+                    </div>
+                  </div>
+                  <div id="dashboardProgressChart" class="chart-container"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TIMETABLE VIEW ================= -->
+        <section class="view" id="view-timetable">
+          <div class="view-toolbar card">
+            <div class="toolbar-left">
+              <div class="segmented-control" id="horizonToggle">
+                <button class="seg-btn active" data-horizon="7">7-Day Plan</button>
+                <button class="seg-btn" data-horizon="14">14-Day Plan</button>
+                <button class="seg-btn" data-horizon="full">Until Last Exam</button>
+              </div>
+              <div class="legend-pills">
+                <span class="legend-dot study">Study</span>
+                <span class="legend-dot break">Break</span>
+                <span class="legend-dot revision">Revision</span>
+                <span class="legend-dot mock">Mock Test</span>
+                <span class="legend-dot final">Final Revision</span>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-secondary btn-sm" id="recoverMissedBtn" hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Recover Missed Tasks
+              </button>
+              <button class="btn btn-primary btn-sm" id="regenerateTimetableBtn">Regenerate Schedule</button>
+            </div>
+          </div>
+
+          <!-- Latest Recovery Explanation Panel -->
+          <div class="card recovery-summary-card" id="latestRecoveryPanel" hidden></div>
+
+          <!-- Timetable Grid -->
+          <div id="timetableContainer" class="timetable-days-grid"></div>
+        </section>
+
+        <!-- ================= MISSED-DAY RECOVERY & WHAT-IF SIMULATOR VIEW ================= -->
+        <section class="view" id="view-simulator">
+          <div class="simulator-header card">
+            <div class="sim-intro">
+              <span class="badge badge-warning">Core Innovation · Adaptive Engine</span>
+              <h2>Intelligent Missed-Day Recovery &amp; What-If Simulator</h2>
+              <p>
+                Select any day(s) in your schedule to simulate missing them — or trigger real recovery for incomplete past/missed days. ExamFlow recalculates your timetable, prioritizes urgent exams and high-difficulty topics, respects your daily study hour cap, and <strong>protects dedicated pre-exam revision windows</strong>.
+              </p>
+            </div>
+            <div class="sim-controls-box">
+              <div class="sim-control-group">
+                <label class="field-label">Select Day(s) to Simulate Missing</label>
+                <div class="sim-day-pills" id="simDaySelector"></div>
+              </div>
+              <div class="sim-action-row">
+                <button class="btn btn-secondary btn-sm" id="simSelectDay3Btn" title="Quickly simulate missing Day 3">Simulate Missing Day 3</button>
+                <button class="btn btn-ghost btn-sm" id="simClearBtn">Reset Selection</button>
+                <button class="btn btn-primary btn-sm" id="applyRecoveryBtn" disabled>Apply Recovery to Real Schedule</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="simulatorResultsArea"></div>
+        </section>
+
+        <!-- ================= SUBJECTS & EXAMS VIEW ================= -->
+        <section class="view" id="view-subjects">
+          <div class="view-toolbar card">
+            <div class="toolbar-left">
+              <div class="search-input-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="subjectSearchInput" placeholder="Filter subjects or topics..." />
+              </div>
+              <select id="subjectSortSelect" class="select-sm">
+                <option value="examDate">Sort by Exam Date</option>
+                <option value="priority">Sort by Priority</option>
+                <option value="difficulty">Sort by Difficulty</option>
+                <option value="progress">Sort by Progress</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-secondary btn-sm" id="loadSampleFromSubjectsBtn">Load Demo Subjects</button>
+              <button class="btn btn-primary btn-sm" id="addSubjectViewBtn">+ Add Subject</button>
+            </div>
+          </div>
+
+          <div id="subjectsGrid" class="subjects-grid"></div>
+        </section>
+
+        <!-- ================= WEEKLY ANALYTICS VIEW ================= -->
+        <section class="view" id="view-analytics">
+          <div class="analytics-kpi-row" id="analyticsSummaryCards"></div>
+          <div class="analytics-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Daily Study Hours: Planned vs Completed</h3>
+                  <p class="card-sub">Time distribution across the active schedule window</p>
+                </div>
+              </div>
+              <div id="analyticsHoursChart" class="chart-container"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Subject Readiness &amp; Difficulty Weight</h3>
+                  <p class="card-sub">Completion percentage and remaining workload</p>
+                </div>
+              </div>
+              <div id="analyticsSubjectChart" class="chart-container"></div>
+            </div>
+
+            <div class="card full-span">
+              <div class="card-header">
+                <div>
+                  <h3>Session Type Breakdown &amp; Preparation Health</h3>
+                  <p class="card-sub">Balance of study blocks, revision sessions, and mock tests</p>
+                </div>
+              </div>
+              <div id="analyticsBreakdownBody" class="analytics-breakdown"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT SUBJECT MODAL ================= -->
+  <div class="modal-overlay" id="subjectModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
+      <div class="modal-header">
+        <h2 id="subjectModalTitle">Add Subject &amp; Exam</h2>
+        <button class="icon-btn" data-close-modal="subjectModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="subjectForm" novalidate>
+        <input type="hidden" id="subjectIdInput" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="subjectNameInput">Subject Name <span class="req">*</span></label>
+            <input type="text" id="subjectNameInput" placeholder="e.g., Data Structures & Algorithms" maxlength="80" required />
+            <span class="field-error" id="subjectNameError"></span>
+          </div>
+          <div class="form-field">
+            <label for="subjectExamDateInput">Exam Date <span class="req">*</span></label>
+            <input type="date" id="subjectExamDateInput" required />
+            <span class="field-error" id="subjectExamDateError"></span>
+          </div>
+          <div class="form-field">
+            <label for="subjectDifficultyInput">Difficulty Level</label>
+            <select id="subjectDifficultyInput">
+              <option value="Easy">Easy</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="subjectPriorityInput">Priority</label>
+            <select id="subjectPriorityInput">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="subjectTopicsInput">Chapters or Topics <span class="req">*</span> <span class="muted">(one per line or comma-separated)</span></label>
+          <textarea id="subjectTopicsInput" rows="5" placeholder="Arrays & Linked Lists&#10;Stacks & Queues&#10;Trees & Binary Search Trees&#10;Graph Traversals&#10;Dynamic Programming"></textarea>
+          <span class="field-error" id="subjectTopicsError"></span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="subjectHoursPerTopicInput">Est. Hours per Topic</label>
+            <input type="number" id="subjectHoursPerTopicInput" min="0.5" max="8" step="0.5" value="1.5" />
+          </div>
+          <div class="form-field">
+            <label for="subjectColorInput">Subject Accent Color</label>
+            <div class="color-picker-row" id="subjectColorPicker">
+              <button type="button" class="color-swatch selected" data-color="#4f46e5" style="background:#4f46e5" aria-label="Indigo"></button>
+              <button type="button" class="color-swatch" data-color="#0ea5e9" style="background:#0ea5e9" aria-label="Sky"></button>
+              <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981" aria-label="Emerald"></button>
+              <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b" aria-label="Amber"></button>
+              <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899" aria-label="Pink"></button>
+              <button type="button" class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6" aria-label="Violet"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="subjectModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Subject &amp; Update Plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS MODAL ================= -->
+  <div class="modal-overlay" id="settingsModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Student &amp; Planner Settings</h2>
+        <button class="icon-btn" data-close-modal="settingsModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="settingsForm" novalidate>
+        <div class="form-field">
+          <label for="studentNameInput">Student Name</label>
+          <input type="text" id="studentNameInput" placeholder="e.g., Alex Chen" maxlength="60" />
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="dailyHoursInput">Available Study Hours / Day <span class="req">*</span></label>
+            <input type="number" id="dailyHoursInput" min="0.5" max="14" step="0.5" value="4" required />
+            <span class="field-error" id="dailyHoursError"></span>
+          </div>
+          <div class="form-field">
+            <label for="sessionMinutesInput">Focus Block Length (min)</label>
+            <select id="sessionMinutesInput">
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="50" selected>50 min (+10m break)</option>
+              <option value="60">60 min (+15m break)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="revisionDaysInput">Protected Pre-Exam Revision Days</label>
+            <select id="revisionDaysInput">
+              <option value="1" selected>1 day (Day before exam)</option>
+              <option value="2">2 days before exam</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="emergencyModeSelect">Emergency Prep Mode</label>
+            <select id="emergencyModeSelect">
+              <option value="auto" selected>Auto-detect when exam &le; 3 days</option>
+              <option value="on">Always Active</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="danger-zone">
+          <div>
+            <strong>Reset Application Data</strong>
+            <p class="muted">Clear all subjects, schedules, and progress from localStorage.</p>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="resetAllDataBtn">Reset All</button>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="settingsModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Recalculate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= FOCUS MODE MODAL ================= -->
+  <div class="modal-overlay focus-overlay" id="focusModal" hidden>
+    <div class="modal focus-modal" role="dialog" aria-modal="true" aria-labelledby="focusModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-accent">Distraction-Free Focus Mode</span>
+          <h2 id="focusModalTitle">Study Timer</h2>
+        </div>
+        <button class="icon-btn" data-close-modal="focusModal" aria-label="Exit Focus Mode">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="focus-body">
+        <div class="form-field">
+          <label for="focusTaskSelect">Active Study Session</label>
+          <select id="focusTaskSelect"></select>
+        </div>
+        <div class="focus-clock-ring">
+          <svg class="focus-ring-svg" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="88" />
+            <circle class="ring-fg" id="focusRingProgress" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="0" />
+          </svg>
+          <div class="focus-clock-center">
+            <div class="focus-phase" id="focusPhaseLabel">STUDY SESSION</div>
+            <div class="focus-time mono" id="focusTimeDisplay">50:00</div>
+            <div class="focus-task-caption" id="focusTaskCaption">Select a session to begin</div>
+          </div>
+        </div>
+        <div class="focus-presets">
+          <button type="button" class="btn btn-ghost btn-sm focus-preset-btn" data-minutes="25">25m Pomodoro</button>
+          <button type="button" class="btn btn-ghost btn-sm focus-preset-btn active" data-minutes="50">50m Deep Work</button>
+          <button type="button" class="btn btn-ghost btn-sm focus-preset-btn" data-minutes="10">10m Break</button>
+        </div>
+        <div class="focus-controls">
+          <button type="button" class="btn btn-primary" id="focusStartPauseBtn">Start Timer</button>
+          <button type="button" class="btn btn-secondary" id="focusResetBtn">Reset</button>
+          <button type="button" class="btn btn-success" id="focusCompleteSessionBtn">Complete Session</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/scheduler.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
